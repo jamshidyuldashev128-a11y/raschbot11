@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rasch Test — Milliy Sertifikat</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-image: none;
+      --bg-base: #030712;
+      --overlay: rgba(3, 7, 18, 0.82);
+      --card: rgba(15, 23, 42, 0.9);
+      --soft: rgba(9, 13, 22, 0.88);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.22);
+      --border: rgba(148, 163, 184, 0.2);
+      --success: #38bdf8;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 86px;
+      background-color: var(--bg-base);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(3, 7, 18, 0.86) 0%, rgba(10, 18, 38, 0.84) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      color: #f8fafc;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .timer-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .timer-banner.closed {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: var(--danger);
+    }
+
+    .timer-banner.active {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--success);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 140px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-row, .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: rgba(3, 7, 18, 0.85);
+      color: var(--text);
+    }
+
+    .input::placeholder {
+      color: #64748b;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #60a5fa;
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .question-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--soft);
+    }
+
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .option-btn {
+      padding: 10px 6px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      color: #cbd5e1;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .option-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .written-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .written-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      padding: 10px 14px;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      padding: 10px 14px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      border-radius: 10px;
+      background: rgba(127, 29, 29, 0.45);
+      color: #fecaca;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .danger-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--soft);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #f8fafc;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .error { color: var(--danger); }
+    .ok { color: var(--success); }
+    .warn { color: var(--warn); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+      background: var(--soft);
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    th {
+      background: rgba(23, 37, 84, 0.9);
+      color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .details-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .detail-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      background: var(--soft);
+      color: #e2e8f0;
+    }
+
+    .detail-row.correct {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .detail-row.wrong {
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      background: rgba(3, 7, 18, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item span.icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: #60a5fa;
+      background: linear-gradient(to top, rgba(29, 78, 216, 0.25), transparent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Milliy Sertifikat — Rasch Testi</h1>
+      <p class="subtitle">Maksimal ball: <strong>75.0</strong> • 1–35 variantli, 36–45 yozma javobli (45 savol).</p>
+      <div class="top-bar">
+        <span id="user-info">Foydalanuvchi aniqlanmoqda...</span>
+        <span class="badge" id="progress-badge">Javoblar: 0 / 45</span>
+      </div>
+    </div>
+
+    <!-- 1. PROFILIM -->
+    <div class="card hidden" id="profile-panel">
+      <h2>Profilim</h2>
+      <div class="result-grid">
+        <div class="stat">
+          <div class="stat-label">Telegram ID</div>
+          <div class="stat-value" id="prof-id">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Rol</div>
+          <div class="stat-value" id="prof-role">-</div>
+        </div>
+      </div>
+      <div class="section-label">Topshirilgan testlarim</div>
+      <div id="profile-history-wrap">Yuklanmoqda...</div>
+    </div>
+
+    <!-- 2. TEST KIRITISH (TOPSHIRISH) -->
+    <div class="card" id="submit-panel">
+      <h2>Test kiritish</h2>
+      <div class="form-row">
+        <input id="student-code" class="input" type="text" placeholder="Test kodi (masalan: MILLIY01)" />
+        <input id="student-name" class="input" type="text" placeholder="Ismingiz va familiyangiz" />
+      </div>
+
+      <div id="test-status-banner" class="timer-banner hidden">
+        <span id="test-status-text">Test holati tekshirilmoqda...</span>
+        <span id="test-timer-text"></span>
+      </div>
+
+      <div class="section-label">1–35-savollar (Variantli: A, B, C, D)</div>
+      <div id="mcq-container"></div>
+
+      <div class="section-label">36–45-savollar (Yozma javoblar)</div>
+      <div class="written-grid" id="written-container"></div>
+
+      <button class="primary-btn" id="submit-btn" type="button">Javoblarni yuborish</button>
+      <div id="student-msg" class="msg"></div>
+      <button class="secondary-btn hidden" id="check-result-btn" type="button" style="margin-top: 10px;">
+        Natijamni tekshirish
+      </button>
+    </div>
+
+    <!-- NATIJA KARTASI -->
+    <div class="card hidden" id="result-box">
+      <h2 id="result-title">Natija</h2>
+      <div class="result-grid">
+        <div class="stat">
+          <div class="stat-label">Rasch bali</div>
+          <div class="stat-value" id="res-score">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Sertifikat darajasi</div>
+          <div class="stat-value" id="res-grade">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">To'g'ri javoblar</div>
+          <div class="stat-value" id="res-correct">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Foiz</div>
+          <div class="stat-value" id="res-percent">-</div>
+        </div>
+      </div>
+      <div class="details-list" id="res-details"></div>
+    </div>
+
+    <!-- 3. TEST YARATISH (O'QITUVCHI) -->
+    <div class="card hidden" id="create-panel">
+      <h2>Test yaratish (45 ta savol)</h2>
+      <div class="form-row-3">
+        <input id="create-code" class="input" type="text" placeholder="Yangi test kodi (masalan: MILLIY01)" />
+        <input id="create-bulk-mcq" class="input" type="text" maxlength="35" placeholder="1–35 javoblar (masalan: ABCD...)" />
+        <input id="create-duration" class="input" type="number" min="1" max="1440" value="90" placeholder="Daqiqa" title="Test davomiyligi (daqiqa)" />
+      </div>
+
+      <div class="section-label">1–35-savollar kaliti (A, B, C, D)</div>
+      <div id="create-mcq-container"></div>
+
+      <div class="section-label">36–45-savollar yozma javob kaliti</div>
+      <div class="written-grid" id="create-written-container"></div>
+
+      <button class="primary-btn" id="create-test-btn" type="button">Testni saqlash</button>
+      <div id="create-msg" class="msg"></div>
+
+      <div class="section-label" style="margin-top: 22px;">Testni boshqarish va natijalar</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input id="results-code" class="input" style="max-width: 220px;" type="text" placeholder="Test kodi" />
+        <button class="secondary-btn" id="load-results-btn" type="button">Natijalarni ko'rish</button>
+        <button class="danger-btn" id="close-test-btn" type="button">Testni tugatish</button>
+      </div>
+      <div id="results-msg" class="msg"></div>
+      <div id="results-meta" class="subtitle" style="margin-top: 6px;"></div>
+      <div id="results-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- TAG QISM NAVIGATSIYASI -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item" id="nav-profile">
+      <span class="icon">👤</span>
+      <span>Profilim</span>
+    </button>
+    <button type="button" class="nav-item active" id="nav-submit">
+      <span class="icon">📝</span>
+      <span>Test kiritish</span>
+    </button>
+    <button type="button" class="nav-item hidden" id="nav-create">
+      <span class="icon">➕</span>
+      <span>Test yaratish</span>
+    </button>
+  </nav>
+
+  <script>
+    const TOTAL_QUESTIONS = 45;
+    const MCQ_COUNT = 35;
+    const OPTIONS = ["A", "B", "C", "D"];
+
+    const studentAnswers = Array(TOTAL_QUESTIONS).fill("");
+    const teacherAnswers = Array(TOTAL_QUESTIONS).fill("");
+    let isTeacher = false;
+    let remainingSeconds = null;
+    let timerInterval = null;
+    let currentTestOpen = true;
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor("#090d16");
+        tg.setBackgroundColor("#030712");
+      } catch (_) {}
+    }
+
+    const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+    const userId = tgUser && tgUser.id ? tgUser.id : 8732270576;
+    const defaultName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+      : "";
+
+    const userInfoEl = document.getElementById("user-info");
+    const progressBadgeEl = document.getElementById("progress-badge");
+    const studentNameEl = document.getElementById("student-name");
+    const studentCodeEl = document.getElementById("student-code");
+    const submitBtnEl = document.getElementById("submit-btn");
+    const checkResultBtnEl = document.getElementById("check-result-btn");
+    if (defaultName) studentNameEl.value = defaultName;
+
+    const navProfile = document.getElementById("nav-profile");
+    const navSubmit = document.getElementById("nav-submit");
+    const navCreate = document.getElementById("nav-create");
+
+    const profilePanel = document.getElementById("profile-panel");
+    const submitPanel = document.getElementById("submit-panel");
+    const createPanel = document.getElementById("create-panel");
+    const resultBoxEl = document.getElementById("result-box");
+
+    const bannerEl = document.getElementById("test-status-banner");
+    const statusTextEl = document.getElementById("test-status-text");
+    const timerTextEl = document.getElementById("test-timer-text");
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function apiFetch(url, options = {}) {
+      return fetch(url, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        },
+      });
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+    }
+
+    function setSubmitEnabled(open) {
+      currentTestOpen = open;
+      submitBtnEl.disabled = !open;
+      submitBtnEl.textContent = open ? "Javoblarni yuborish" : "Test yakunlangan";
+    }
+
+    function renderReviewBox(data) {
+      document.getElementById("result-title").textContent = `Natija — ${data.code}`;
+      document.getElementById("res-score").textContent = `${data.score} / ${data.max_score ?? 75}`;
+      document.getElementById("res-grade").textContent = data.grade;
+      document.getElementById("res-correct").textContent = `${data.correct_count} / ${data.total}`;
+      document.getElementById("res-percent").textContent = `${data.percent}%`;
+
+      const detailsWrap = document.getElementById("res-details");
+      detailsWrap.innerHTML = "";
+      (data.details || []).forEach((d) => {
+        const row = document.createElement("div");
+        row.className = `detail-row ${d.is_correct ? "correct" : "wrong"}`;
+        if (d.is_correct) {
+          row.textContent = `✅ ${d.q_num}-savol: To'g'ri — "${d.user_ans}"`;
+        } else {
+          row.textContent = `❌ ${d.q_num}-savol: Sizning javobingiz "${d.user_ans}" | Asl to'g'ri javob: "${d.correct_ans}"`;
+        }
+        detailsWrap.appendChild(row);
+      });
+
+      resultBoxEl.classList.remove("hidden");
+      resultBoxEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function loadStudentResult(code, showErrors = true) {
+      const clean = String(code || "").trim().toUpperCase();
+      const msgEl = document.getElementById("student-msg");
+      if (!clean) return false;
+
+      try {
+        const res = await apiFetch(`/api/student/result/${encodeURIComponent(clean)}?user_id=${userId}`);
+        const data = await res.json();
+        if (!res.ok) {
+          if (showErrors) {
+            msgEl.textContent = data.detail || "Natija hali tayyor emas.";
+            msgEl.className = "msg warn";
+          }
+          return false;
+        }
+        renderReviewBox(data);
+        msgEl.textContent = `"${clean}" testi yakunlangan. Batafsil tahlil ko'rsatildi.`;
+        msgEl.className = "msg ok";
+        return true;
+      } catch (_) {
+        if (showErrors) {
+          msgEl.textContent = "Natijani yuklashda xatolik.";
+          msgEl.className = "msg error";
+        }
+        return false;
+      }
+    }
+
+    function renderTimerDisplay() {
+      if (remainingSeconds === null) {
+        timerTextEl.textContent = "";
+        return;
+      }
+      if (remainingSeconds <= 0) {
+        bannerEl.className = "timer-banner closed";
+        statusTextEl.textContent = "Test vaqti tugagan yoki yopilgan.";
+        timerTextEl.textContent = "00:00";
+        setSubmitEnabled(false);
+        checkResultBtnEl.classList.remove("hidden");
+        return;
+      }
+      bannerEl.className = "timer-banner active";
+      statusTextEl.textContent = "Test faol";
+      timerTextEl.textContent = `Qolgan vaqt: ${formatDuration(remainingSeconds)}`;
+    }
+
+    async function checkTestStatus(code) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      checkResultBtnEl.classList.add("hidden");
+      if (!clean) {
+        bannerEl.classList.add("hidden");
+        setSubmitEnabled(true);
+        return;
+      }
+      try {
+        const res = await apiFetch(`/api/test/${encodeURIComponent(clean)}`);
+        if (!res.ok) {
+          bannerEl.classList.remove("hidden");
+          bannerEl.className = "timer-banner closed";
+          statusTextEl.textContent = "Bunday test kodi topilmadi.";
+          timerTextEl.textContent = "";
+          setSubmitEnabled(false);
+          return;
+        }
+        const data = await res.json();
+        bannerEl.classList.remove("hidden");
+        if (!data.is_open || data.status !== "active") {
+          bannerEl.className = "timer-banner closed";
+          statusTextEl.textContent = "Test yakunlangan (javob qabul qilinmaydi).";
+          timerTextEl.textContent = "";
+          setSubmitEnabled(false);
+          checkResultBtnEl.classList.remove("hidden");
+          await loadStudentResult(clean, false);
+          return;
+        }
+        setSubmitEnabled(true);
+        remainingSeconds = typeof data.remaining_seconds === "number" ? data.remaining_seconds : null;
+        renderTimerDisplay();
+        if (remainingSeconds !== null) {
+          timerInterval = setInterval(() => {
+            remainingSeconds -= 1;
+            renderTimerDisplay();
+            if (remainingSeconds <= 0) {
+              clearInterval(timerInterval);
+              timerInterval = null;
+            }
+          }, 1000);
+        }
+      } catch (_) {
+        bannerEl.classList.add("hidden");
+      }
+    }
+
+    let codeDebounce = null;
+    studentCodeEl.addEventListener("input", () => {
+      clearTimeout(codeDebounce);
+      codeDebounce = setTimeout(() => checkTestStatus(studentCodeEl.value), 350);
+    });
+
+    checkResultBtnEl.addEventListener("click", () => {
+      loadStudentResult(studentCodeEl.value, true);
+    });
+
+    function switchTab(tab) {
+      [navProfile, navSubmit, navCreate].forEach((b) => b.classList.remove("active"));
+      [profilePanel, submitPanel, createPanel].forEach((p) => p.classList.add("hidden"));
+
+      if (tab === "profile") {
+        navProfile.classList.add("active");
+        profilePanel.classList.remove("hidden");
+        resultBoxEl.classList.add("hidden");
+        loadProfile();
+      } else if (tab === "create" && isTeacher) {
+        navCreate.classList.add("active");
+        createPanel.classList.remove("hidden");
+        resultBoxEl.classList.add("hidden");
+      } else {
+        navSubmit.classList.add("active");
+        submitPanel.classList.remove("hidden");
+      }
+    }
+
+    navProfile.addEventListener("click", () => switchTab("profile"));
+    navSubmit.addEventListener("click", () => switchTab("submit"));
+    navCreate.addEventListener("click", () => switchTab("create"));
+
+    function updateProgress() {
+      const filled = studentAnswers.filter((v) => String(v || "").trim() !== "").length;
+      progressBadgeEl.textContent = `Javoblar: ${filled} / ${TOTAL_QUESTIONS}`;
+    }
+
+    function renderStudentQuestions() {
+      const mcqWrap = document.getElementById("mcq-container");
+      const writtenWrap = document.getElementById("written-container");
+      mcqWrap.innerHTML = "";
+      writtenWrap.innerHTML = "";
+
+      for (let i = 0; i < MCQ_COUNT; i++) {
+        const item = document.createElement("div");
+        item.className = "question-item";
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = `${i + 1}-savol (Variantli)`;
+        item.appendChild(title);
+
+        const optsDiv = document.createElement("div");
+        optsDiv.className = "options";
+
+        OPTIONS.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            studentAnswers[i] = opt;
+            optsDiv.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            updateProgress();
+          });
+          optsDiv.appendChild(btn);
+        });
+
+        item.appendChild(optsDiv);
+        mcqWrap.appendChild(item);
+      }
+
+      for (let i = MCQ_COUNT; i < TOTAL_QUESTIONS; i++) {
+        const box = document.createElement("div");
+        box.className = "question-item";
+
+        const label = document.createElement("div");
+        label.className = "q-title";
+        label.textContent = `${i + 1}-savol (Yozma javob)`;
+        box.appendChild(label);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "input";
+        input.placeholder = `${i + 1}-savol javobini yozing`;
+        input.addEventListener("input", (e) => {
+          studentAnswers[i] = e.target.value;
+          updateProgress();
+        });
+        box.appendChild(input);
+        writtenWrap.appendChild(box);
+      }
+    }
+
+    function syncTeacherMcqButtons(index, val) {
+      const row = document.getElementById(`teacher-mcq-row-${index}`);
+      if (!row) return;
+      row.querySelectorAll(".option-btn").forEach((b) => {
+        b.classList.toggle("active", b.textContent === val);
+      });
+    }
+
+    function renderTeacherQuestions() {
+      const mcqWrap = document.getElementById("create-mcq-container");
+      const writtenWrap = document.getElementById("create-written-container");
+      mcqWrap.innerHTML = "";
+      writtenWrap.innerHTML = "";
+
+      for (let i = 0; i < MCQ_COUNT; i++) {
+        const item = document.createElement("div");
+        item.className = "question-item";
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = `${i + 1}-savol kaliti`;
+        item.appendChild(title);
+
+        const optsDiv = document.createElement("div");
+        optsDiv.className = "options";
+        optsDiv.id = `teacher-mcq-row-${i}`;
+
+        OPTIONS.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            teacherAnswers[i] = opt;
+            syncTeacherMcqButtons(i, opt);
+          });
+          optsDiv.appendChild(btn);
+        });
+
+        item.appendChild(optsDiv);
+        mcqWrap.appendChild(item);
+      }
+
+      for (let i = MCQ_COUNT; i < TOTAL_QUESTIONS; i++) {
+        const box = document.createElement("div");
+        box.className = "question-item";
+
+        const label = document.createElement("div");
+        label.className = "q-title";
+        label.textContent = `${i + 1}-savol yozma javob kaliti`;
+        box.appendChild(label);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "input";
+        input.placeholder = `${i + 1}-savol to'g'ri javobi`;
+        input.addEventListener("input", (e) => {
+          teacherAnswers[i] = e.target.value;
+        });
+        box.appendChild(input);
+        writtenWrap.appendChild(box);
+      }
+
+      document.getElementById("create-bulk-mcq").addEventListener("input", (e) => {
+        const text = e.target.value.toUpperCase().replace(/[^ABCD]/g, "").slice(0, MCQ_COUNT);
+        e.target.value = text;
+        for (let i = 0; i < text.length; i++) {
+          teacherAnswers[i] = text[i];
+          syncTeacherMcqButtons(i, text[i]);
+        }
+      });
+    }
+
+    async function loadProfile() {
+      const wrap = document.getElementById("profile-history-wrap");
+      document.getElementById("prof-id").textContent = String(userId);
+      document.getElementById("prof-role").textContent = isTeacher ? "O'qituvchi" : "O'quvchi";
+      wrap.innerHTML = `<p class="subtitle">Yuklanmoqda...</p>`;
+
+      try {
+        const res = await apiFetch(`/api/profile/${userId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Tarixni yuklab bo'lmadi");
+
+        const history = data.history || [];
+        if (!history.length) {
+          wrap.innerHTML = `<p class="subtitle">Siz hali birorta test topshirmagansiz.</p>`;
+          return;
+        }
+
+        let html = `<table><thead><tr>
+          <th>Kod</th><th>Holat</th><th>To'g'ri</th><th>Ball (75)</th><th>Daraja</th><th>Tahlil</th>
+        </tr></thead><tbody>`;
+        history.forEach((h) => {
+          const isClosed = h.status === "closed";
+          const actionBtn = isClosed
+            ? `<button type="button" class="secondary-btn" data-code="${escapeHtml(h.code)}">Ko'rish</button>`
+            : `<span class="subtitle">Yopilgach</span>`;
+          html += `<tr>
+            <td>${escapeHtml(h.code)}</td>
+            <td>${isClosed ? "Yakunlangan" : "Faol"}</td>
+            <td>${escapeHtml(h.correct_count)}/${escapeHtml(h.total)}</td>
+            <td>${escapeHtml(h.score)}</td>
+            <td>${escapeHtml(h.grade)}</td>
+            <td>${actionBtn}</td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        wrap.innerHTML = html;
+
+        wrap.querySelectorAll("button[data-code]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const code = btn.getAttribute("data-code");
+            const ok = await loadStudentResult(code, true);
+            if (ok) {
+              resultBoxEl.classList.remove("hidden");
+              resultBoxEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        });
+      } catch (err) {
+        wrap.innerHTML = `<p class="msg error">${escapeHtml(err.message || "Xatolik")}</p>`;
+      }
+    }
+
+    async function initUserRole() {
+      const sourceLabel = tgUser && tgUser.id ? `ID: ${userId}` : `Brauzer (ID: ${userId})`;
+      try {
+        const res = await apiFetch(`/api/role/${userId}`);
+        if (!res.ok) {
+          userInfoEl.textContent = `${sourceLabel} — Rol aniqlanmadi`;
+          return;
+        }
+        const data = await res.json();
+        isTeacher = Boolean(data.is_teacher);
+        if (isTeacher) {
+          userInfoEl.textContent = `O'qituvchi (${sourceLabel})`;
+          navCreate.classList.remove("hidden");
+        } else {
+          userInfoEl.textContent = `O'quvchi (${sourceLabel})`;
+        }
+      } catch (_) {
+        userInfoEl.textContent = `${sourceLabel} — Server bilan aloqa xatosi`;
+      }
+    }
+
+    submitBtnEl.addEventListener("click", async () => {
+      const msgEl = document.getElementById("student-msg");
+      msgEl.textContent = "";
+      msgEl.className = "msg";
+
+      if (!currentTestOpen) {
+        msgEl.textContent = "Test yakunlangan yoki vaqti tugagan.";
+        msgEl.classList.add("error");
+        return;
+      }
+
+      const code = studentCodeEl.value.trim().toUpperCase();
+      const fullName = studentNameEl.value.trim() || "O'quvchi";
+
+      if (!code) {
+        msgEl.textContent = "Test kodini kiriting.";
+        msgEl.classList.add("error");
+        return;
+      }
+
+      const emptyIdx = studentAnswers.findIndex((v) => String(v || "").trim() === "");
+      if (emptyIdx !== -1) {
+        msgEl.textContent = `${emptyIdx + 1}-savolga javob kiritilmagan.`;
+        msgEl.classList.add("error");
+        return;
+      }
+
+      submitBtnEl.disabled = true;
+      submitBtnEl.textContent = "Yuborilmoqda...";
+
+      try {
+        const res = await apiFetch("/api/student/submit", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: userId,
+            full_name: fullName,
+            code,
+            answers: studentAnswers.map((v) => String(v).trim()),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Xatolik yuz berdi");
+
+        resultBoxEl.classList.add("hidden");
+        msgEl.textContent = data.message || "Javoblaringiz qabul qilindi. Test yakunlangach natija ko'rinadi.";
+        msgEl.classList.add("ok");
+        checkResultBtnEl.classList.remove("hidden");
+      } catch (err) {
+        msgEl.textContent = err.message || "Yuborishda xatolik.";
+        msgEl.classList.add("error");
+        const lower = String(err.message || "").toLowerCase();
+        if (lower.includes("yakunlangan") || lower.includes("tugagan")) {
+          setSubmitEnabled(false);
+          checkResultBtnEl.classList.remove("hidden");
+        }
+      } finally {
+        if (currentTestOpen) {
+          submitBtnEl.disabled = false;
+          submitBtnEl.textContent = "Javoblarni yuborish";
+        }
+      }
+    });
+
+    document.getElementById("create-test-btn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("create-msg");
+      msgEl.textContent = "";
+      msgEl.className = "msg";
+
+      const code = document.getElementById("create-code").value.trim().toUpperCase();
+      const duration = Math.max(1, Math.min(1440, parseInt(document.getElementById("create-duration").value, 10) || 90));
+
+      if (!code) {
+        msgEl.textContent = "Yangi test kodini kiriting.";
+        msgEl.classList.add("error");
+        return;
+      }
+
+      for (let i = 0; i < MCQ_COUNT; i++) {
+        if (!OPTIONS.includes(String(teacherAnswers[i] || "").toUpperCase())) {
+          msgEl.textContent = `${i + 1}-variantli savol kaliti tanlanmagan (A, B, C, D).`;
+          msgEl.classList.add("error");
+          return;
+        }
+      }
+
+      for (let i = MCQ_COUNT; i < TOTAL_QUESTIONS; i++) {
+        if (String(teacherAnswers[i] || "").trim() === "") {
+          msgEl.textContent = `${i + 1}-yozma savol javob kaliti kiritilmagan.`;
+          msgEl.classList.add("error");
+          return;
+        }
+      }
+
+      const btn = document.getElementById("create-test-btn");
+      btn.disabled = true;
+      btn.textContent = "Saqlanmoqda...";
+
+      try {
+        const res = await apiFetch("/api/teacher/test", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: userId,
+            code,
+            answers: teacherAnswers.map((v) => String(v).trim()),
+            sources: Array(TOTAL_QUESTIONS).fill(""),
+            duration_minutes: duration,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Saqlashda xatolik");
+
+        studentCodeEl.value = data.code;
+        document.getElementById("results-code").value = data.code;
+        msgEl.textContent = `"${data.code}" testi ${duration} daqiqaga ochildi!`;
+        msgEl.classList.add("ok");
+        checkTestStatus(data.code);
+      } catch (err) {
+        msgEl.textContent = err.message || "Xatolik yuz berdi.";
+        msgEl.classList.add("error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Testni saqlash";
+      }
+    });
+
+    async function fetchAndRenderResults(code) {
+      const msgEl = document.getElementById("results-msg");
+      const metaEl = document.getElementById("results-meta");
+      const wrapEl = document.getElementById("results-table-wrap");
+      msgEl.textContent = "";
+      msgEl.className = "msg";
+      metaEl.textContent = "";
+      wrapEl.innerHTML = "";
+
+      const res = await apiFetch(`/api/teacher/results/${encodeURIComponent(code)}?user_id=${userId}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Natijalarni olishda xatolik");
+
+      const statusLabel = data.status === "closed" ? "Yakunlangan" : "Faol";
+      metaEl.textContent = `Holat: ${statusLabel} • Tugash vaqti (UTC): ${data.expires_at || "-"}`;
+
+      const students = data.students || [];
+      if (!students.length) {
+        msgEl.textContent = "Bu test kodi bo'yicha hali natijalar yo'q.";
+        return;
+      }
+
+      let html = `<table><thead><tr>
+        <th>#</th><th>F.I.Sh.</th><th>To'g'ri</th><th>%</th><th>Ball (75)</th><th>Daraja</th>
+      </tr></thead><tbody>`;
+      students.forEach((s, idx) => {
+        html += `<tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(s.full_name)}</td>
+          <td>${escapeHtml(s.correct_count)}/${escapeHtml(s.total)}</td>
+          <td>${escapeHtml(s.percent)}%</td>
+          <td>${escapeHtml(s.score)}</td>
+          <td>${escapeHtml(s.grade)}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      wrapEl.innerHTML = html;
+    }
+
+    document.getElementById("load-results-btn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("results-msg");
+      const code = document.getElementById("results-code").value.trim().toUpperCase();
+      if (!code) {
+        msgEl.textContent = "Test kodini kiriting.";
+        msgEl.className = "msg error";
+        return;
+      }
+      try {
+        await fetchAndRenderResults(code);
+      } catch (err) {
+        msgEl.textContent = err.message || "Xatolik yuz berdi.";
+        msgEl.className = "msg error";
+      }
+    });
+
+    document.getElementById("close-test-btn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("results-msg");
+      const code = document.getElementById("results-code").value.trim().toUpperCase();
+      if (!code) {
+        msgEl.textContent = "Tugatish uchun test kodini kiriting.";
+        msgEl.className = "msg error";
+        return;
+      }
+
+      const btn = document.getElementById("close-test-btn");
+      btn.disabled = true;
+      btn.textContent = "Yopilmoqda...";
+
+      try {
+        const res = await apiFetch(`/api/teacher/test/${encodeURIComponent(code)}/close`, {
+          method: "POST",
+          body: JSON.stringify({ user_id: userId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Testni tugatishda xatolik");
+
+        msgEl.textContent = `"${code}" testi yakunlandi.`;
+        msgEl.className = "msg ok";
+        await fetchAndRenderResults(code);
+        if (studentCodeEl.value.trim().toUpperCase() === code) {
+          checkTestStatus(code);
+        }
+      } catch (err) {
+        msgEl.textContent = err.message || "Xatolik yuz berdi.";
+        msgEl.className = "msg error";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Testni tugatish";
+      }
+    });
+
+    renderStudentQuestions();
+    renderTeacherQuestions();
+    updateProgress();
+    initUserRole();
+  </script>
+</body>
+</html>
